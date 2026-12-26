@@ -1,5 +1,5 @@
 // Menu catalog, formatting, image paths, and safe browser persistence.
-export const asset = (n) => "/assets/" + n;
+export const asset = (n) => "./assets/" + n;
 export const photo = (n) => asset(n + ".jpg");
 export const menu = [
   {

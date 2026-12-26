@@ -3457,3 +3457,18 @@ details[open] > p {
     left: 13px;
   }
 }
+.account{max-width:1050px;margin:auto;min-height:72vh;overflow-wrap:anywhere}
+.account .editorial-title{font-size:clamp(44px,6vw,82px);margin:12px 0 26px}
+.account form,.ticket{padding:clamp(18px,3vw,35px);background:var(--paper);border:1px solid var(--line);border-radius:22px;margin:18px 0}
+.account form{max-width:480px;display:grid;gap:22px}
+.account label{display:grid;gap:7px}
+.account-row,.line-item{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+.account-row>*:first-child{margin-right:auto}
+.account h2,.account p{margin:0}
+.ticket p,.line-item span{color:var(--muted);font-size:15px}
+.ticket p{margin:12px 0}
+.line-item{padding:14px 0;border-top:1px solid #dfd5c5}
+.ticket .account-row:last-child{margin-top:14px}
+.account button{min-height:42px;font-size:15px}
+.toggle-account,.account a,.account [role=alert]{color:#a53a06;font-weight:700}
+.status{color:#893104;background:#ffe1c7;border-radius:20px;padding:7px 14px;font-weight:700}

@@ -2,11 +2,6 @@ import React, { useState, useEffect, useRef } from "react";
 import { menu, photo, money } from "../data/menu.js";
 import { Icon, Link, Brush } from "../components/UI.js";
 function Tracking({ order }) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1e3);
-    return () => clearInterval(t);
-  }, []);
   if (!order)
     return React.createElement(
       "section",
@@ -34,7 +29,7 @@ function Tracking({ order }) {
         ),
       ),
     );
-  const stage = Math.min(3, Math.floor(Math.max(0, now - order.time) / 2e4)),
+  const stage = order.stage,
     labels = [
       "Confirmed",
       "Preparing",
@@ -75,7 +70,7 @@ function Tracking({ order }) {
       React.createElement(
         "p",
         { className: "fine" },
-        "Demo order \xB7 tracking is simulated. Stages advance every 20 seconds.",
+        "Demo order \xB7 Kitchen updates appear here every 15 seconds.",
       ),
     ),
     React.createElement(

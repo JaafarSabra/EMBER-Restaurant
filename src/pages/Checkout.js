@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { menu, photo, money } from "../data/menu.js";
 import { Icon, Link, Brush, Quantity } from "../components/UI.js";
-function Checkout({ cart, setCart, placeOrder, mode, setMode }) {
+function Checkout({ sending, cart, setCart, placeOrder, mode, setMode }) {
   const subtotal = cart.reduce((a, p) => a + p.unitPrice * p.qty, 0),
     fee = mode === "Delivery" ? 3 : 0;
   const change = (key, n) =>
@@ -153,7 +153,8 @@ function Checkout({ cart, setCart, placeOrder, mode, setMode }) {
                       type: "tel",
                       autoComplete: "tel",
                       placeholder: "Enter your phone number",
-                      pattern: "[+0-9() .-]{7,20}",
+                      minLength: 7,
+                      maxLength: 20,
                       title: "Enter a phone number with at least 7 digits",
                     }),
                   ),
@@ -229,7 +230,7 @@ function Checkout({ cart, setCart, placeOrder, mode, setMode }) {
               ),
               React.createElement(
                 "button",
-                { className: "primary-btn checkout-submit", type: "submit" },
+                { className: "primary-btn checkout-submit", type: "submit", disabled:sending },
                 "Place demo order \u2014 ",
                 money(subtotal + fee),
                 " ",

@@ -17,12 +17,13 @@ import Experience from "./pages/Experience.js";
 import Menu from "./pages/Menu.js";
 import Contact from "./pages/Contact.js";
 import Checkout from "./pages/Checkout.js";
-import Tracking from "./pages/Tracking.js";
+import Account from "./pages/Account.js";
+import { api } from "./api.js";
 function App() {
   const [page, setPage] = useState(location.hash.slice(1) || "home"),
     [navOpen, setNavOpen] = useState(false),
-    [cart, setCart] = useState(() => read("ember-cart", [])),
-    [order, setOrder] = useState(() => read("ember-order", null)),
+    [cart, setCart] = useState(() => read("ember-cart-v2", [])),
+    [sending, setSending] = useState(false),
     [mode, setMode] = useState("Delivery"),
     [selected, setSelected] = useState(null),
     [choices, setChoices] = useState({}),
@@ -61,7 +62,7 @@ function App() {
     return () => removeEventListener("hashchange", h);
   }, []);
   useEffect(() => {
-    localStorage.setItem("ember-cart", JSON.stringify(cart));
+    localStorage.setItem("ember-cart-v2", JSON.stringify(cart));
   }, [cart]);
   useEffect(() => {
     document.title =
@@ -72,6 +73,8 @@ function App() {
             about: "Our Story",
             services: "The Experience",
             contact: "Contact",
+            account: "Account",
+            signin: "Sign in",
             checkout: "Your Bag",
             tracking: "Track Order",
           }[page] || "Page not found") + " \u2014 EMBER";
@@ -106,6 +109,10 @@ function App() {
               ...c,
               {
                 ...p,
+                choices,
+                extras,
+                removals,
+                note,
                 key,
                 unitPrice,
                 option: opt + (note ? " \xB7 Note: " + note : ""),
@@ -164,23 +171,30 @@ function App() {
         ? current.filter((x) => x !== value)
         : [...current, value],
     );
-  const placeOrder = (data) => {
-    const subtotal = cart.reduce((a, x) => a + x.qty * x.unitPrice, 0),
-      fee = mode === "Delivery" ? 3 : 0,
-      newOrder = {
+  const placeOrder = async (data) => {
+    if (sending) return;
+    setSending(true);
+    try {
+      await api("orders", "POST", {
         ...data,
-        id: "EM" + String(Date.now()).slice(-6),
-        time: Date.now(),
         mode,
-        subtotal,
-        fee,
-        total: subtotal + fee,
-        items: cart,
-      };
-    localStorage.setItem("ember-order", JSON.stringify(newOrder));
-    setOrder(newOrder);
-    setCart([]);
-    location.hash = "tracking";
+        items: cart.map(({ id, qty, choices, extras, removals, note }) => ({
+          id,
+          qty,
+          choices,
+          extras,
+          removals,
+          note,
+        })),
+      });
+      setCart([]);
+      location.hash = "tracking";
+    } catch (e) {
+      setToast(e.message);
+      if (!sessionStorage.getItem("ember-token")) location.hash = "signin";
+    } finally {
+      setSending(false);
+    }
   };
   return React.createElement(
     React.Fragment,
@@ -215,6 +229,7 @@ function App() {
           ["about", "Our Story"],
           ["services", "Experience"],
           ["contact", "Contact"],
+          ["account", "Account"],
         ].map(([p, l]) =>
           React.createElement(
             "a",
@@ -270,15 +285,21 @@ function App() {
                 : page === "contact"
                   ? React.createElement(Contact, { notify: setToast })
                   : page === "checkout"
-                    ? React.createElement(Checkout, {
-                        cart,
-                        setCart,
-                        placeOrder,
-                        mode,
-                        setMode,
-                      })
-                    : page === "tracking"
-                      ? React.createElement(Tracking, { order })
+                    ? cart.length && !sessionStorage.getItem("ember-token")
+                      ? React.createElement(Account, { checkout: true })
+                      : React.createElement(Checkout, {
+                          sending,
+                          cart,
+                          setCart,
+                          placeOrder,
+                          mode,
+                          setMode,
+                        })
+                    : ["tracking", "account", "signin"].includes(page)
+                      ? React.createElement(Account, {
+                          tracking: page === "tracking",
+                          checkout: page === "signin",
+                        })
                       : React.createElement(
                           "section",
                           { className: "section empty" },
@@ -314,6 +335,7 @@ function App() {
           ["about", "Our Story"],
           ["services", "Experience"],
           ["contact", "Contact"],
+          ["account", "Account"],
           ["tracking", "Track order"],
         ].map(([p, l]) =>
           React.createElement("a", { key: p, href: "#" + p }, l),
