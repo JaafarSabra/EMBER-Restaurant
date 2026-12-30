@@ -84,7 +84,3 @@ Deployment references: [GitHub Pages workflows](https://docs.github.com/en/pages
 | ![Orders](docs/orders.jpg) | ![Admin](docs/admin.jpg) |
 
 [Phase 2 report](docs/EMBER_Phase2_Report.pdf) · [Phase 1 report](docs/EMBER_Phase1_Report.pdf)
-
-## Credits
-
-The original project credits OpenAI-generated imagery and Unsplash photography and uses Google Fonts. Source code and assets came from the supplied EMBER project. Phase 2 used OpenAI Codex assistance for development, testing and documentation. Review the implementation and follow your instructor's rules for assistance and attribution. Dependency versions appear in package-lock.json.
