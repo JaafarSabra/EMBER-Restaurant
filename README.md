@@ -1,13 +1,47 @@
-# EMBER restaurant ordering | CSCI426 Phase 2
+# EMBER Restaurant | CSCI426 Phase 2
 
-This continues the Phase 1 restaurant website. Jaafar Sabra (72230515), individual project, Lebanese International University, instructor Ghadir Khalil. The supplied Phase 1 report identifies [the original repository](https://github.com/JaafarSabra/EMBER-Restaurant). This copy has local commits only.
+[Open EMBER](https://jaafarsabra.github.io/EMBER-Restaurant/) · [API health](https://ember-restaurant-api.onrender.com/api/health) · [Phase 2 report](docs/EMBER_Phase2_Report.pdf) · [Phase 1 report](docs/EMBER_Phase1_Report.pdf)
 
-Customers can browse, customize, sign up, place pickup or delivery orders, track progress and cancel before preparation. Kitchen admins see all tickets and advance the status. The cart and demo contact form stay in the browser. Use fictional details for testing. No payment, email, SMS or physical delivery is provided.
+**Jaafar Sabra (72230515)** · Individual project · Advanced Web Programming · Lebanese International University · Instructor Ghadir Khalil
+
+![EMBER homepage and featured dishes](docs/live/home.jpg)
+
+EMBER extends the Phase 1 menu with customer accounts, PostgreSQL orders and a kitchen dashboard. Customers can customize dishes, select pickup or delivery, and cancel a confirmed order before preparation begins. An admin advances the status and customers can follow it from another device.
+
+This is a classroom demo. Use fictional contact details. It takes no payments and sends no real deliveries, emails or SMS messages. The bag and demo contact form use browser storage.
+
+## Screenshots of the deployed site
+
+These screenshots were captured on 31 December 2026. Contact details and account identifiers have been masked. Select an image to enlarge it.
+
+| Menu and search | Checkout with delivery |
+| --- | --- |
+| ![Menu](docs/live/menu.jpg) | ![Delivery with a $38 subtotal and $3 fee](docs/live/checkout.jpg) |
+| **Create account** | **Sign in** |
+| ![Registration](docs/live/signup.jpg) | ![Login](docs/live/login.jpg) |
+
+### Customer and kitchen views
+
+The customer can cancel order #4 while it is confirmed. The kitchen can start preparing it. Both dashboards show the same $15 pickup order.
+
+| Customer | Admin |
+| --- | --- |
+| ![Customer order 4](docs/live/customer.jpg) | ![Admin queue with orders 4 and 3](docs/live/kitchen.jpg) |
+
+The customer and kitchen both show pickup order #1 as collected. Its four items cost $40 in total.
+
+| Customer history | Kitchen history |
+| --- | --- |
+| ![Collected order in My orders](docs/live/customer-complete.jpg) | ![Collected order in Kitchen orders](docs/live/kitchen-complete.jpg) |
+
+[Completed tracking screen](docs/live/tracking.jpg) · [Empty bag](docs/live/empty.jpg) · [Our Story](docs/live/story.jpg) · [Experience](docs/live/experience.jpg) · [Contact](docs/live/contact.jpg)
 
 ## Run locally in Windows CMD
 
-Install Node.js 24 with npm. Extract the ZIP completely. Open the EMBER-Phase2 folder in Explorer, type cmd in the address bar and press Enter.
+Install Node.js 24 with npm and Git. In Command Prompt, clone the repository and open the project directory. If you already have the source, start in the folder containing package.json and skip the first two commands.
 
+    git clone https://github.com/JaafarSabra/EMBER-Restaurant.git
+    cd EMBER-Restaurant
     npm ci
     npm run dev
 
@@ -48,39 +82,34 @@ Replace the placeholders with your own URL-encoded credentials. The app creates 
 | PATCH /api/orders/:id | Admin advances stage by one |
 | DELETE /api/orders/:id | Owner or admin cancels a confirmed order |
 
-## Preserve the original Git history
+## Database relationships
 
-The ZIP includes a local .git directory. The first commit imports the supplied snapshot. The remaining commits record this assisted implementation under Codex. To retain the actual Phase 1 history, start from a clean clone of your original repository. In this example, place the extracted folder next to the new clone. Configure your own Git identity for your own commits.
+Each order and each session belongs to one user. The order stores selected items and prices as a JSONB snapshot. See [the SQL schema](server/schema.sql).
 
-    git clone https://github.com/JaafarSabra/EMBER-Restaurant.git EMBER-review
-    cd EMBER-review
-    git switch -c phase2
-    git remote add assisted ../EMBER-Phase2
-    git fetch assisted main
-    git log --oneline --reverse FETCH_HEAD
+![Users, orders and sessions with their primary and foreign keys](docs/EMBER_ER_Diagram.png)
 
-Check that the first commit matches the Phase 1 files. Use the following command if it does. It applies the later changes without importing the duplicate snapshot.
+## Deployment and verification
 
-    git cherry-pick 4b824fa..FETCH_HEAD
+GitHub Pages serves the React frontend. The [Pages workflow](.github/workflows/pages.yml) installs dependencies, tests the API and builds the site with esbuild. It reads the repository variable `API_BASE` and publishes the contents of `dist`. Render runs the Express service and PostgreSQL database defined in [render.yaml](render.yaml).
 
-If files differ, review and resolve any conflicts before continuing. Run npm ci and npm test. Review the code and make your own changes in meaningful commits. Push the branch with git push -u origin phase2 and merge through a pull request retaining the individual commits. Never force-push over Phase 1.
+| Setting | Location | Value |
+| --- | --- | --- |
+| API_BASE | GitHub Actions repository variable | `https://ember-restaurant-api.onrender.com` |
+| FRONTEND_ORIGIN | Render API environment | `https://jaafarsabra.github.io` |
+| DATABASE_URL | Render API environment | Private PostgreSQL connection supplied by Render |
 
-## Publish after review
+The browser contacts the API at /api routes. The backend root returns 404 because the homepage is hosted on GitHub Pages. The free API service may take time to wake up after inactivity.
 
-1. On GitHub, select GitHub Actions as the Pages build source. The included workflow runs on main or manually. It requires the API_BASE variable. The first build may fail until step 3.
-2. In Render create a Blueprint from the merged repository using render.yaml. Review plan availability and cost before accepting. Set FRONTEND_ORIGIN to https://jaafarsabra.github.io if that is the Pages origin. Do not include the repository path or a trailing slash. Render connects the web service to its private PostgreSQL database. Check the service URL ending in /api/health for {"ok":true}. The backend root alone is not the frontend.
-3. Under GitHub Settings → Secrets and variables → Actions → Variables, set API_BASE to the Render HTTPS origin without /api. Run EMBER Pages again from Actions. Only dist is published. Use the URL from the successful Pages job.
-4. Create the two accounts on the deployed site. To promote the verified second account, temporarily set PROMOTE_EMAIL on Render, restart and remove the variable once promoted. Repeat the local demonstration across two browsers. Inspect the console for incorrect origins if login fails.
-5. Record the verified Pages and Render URLs here and in your submission. Submit those links, the updated repository, report and completed individual contribution form. Keep signed forms private. Check the database retention period before the presentation.
-
-Deployment references: [GitHub Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) and [Render Blueprint specification](https://render.com/docs/blueprint-spec).
-
-## Screenshots from local PostgreSQL testing
-
-| Menu | Tracking |
+| Check on 31 December 2026 | Result |
 | --- | --- |
-| ![Menu](docs/menu.jpg) | ![Tracking](docs/tracking.jpg) |
-| Customer account | Kitchen dashboard |
-| ![Orders](docs/orders.jpg) | ![Admin](docs/admin.jpg) |
+| [Pages run #4](https://github.com/JaafarSabra/EMBER-Restaurant/actions/runs/52919529283) | Successful build and deployment in 37 seconds |
+| [Frontend](https://jaafarsabra.github.io/EMBER-Restaurant/) | EMBER homepage loaded |
+| [Database health](https://ember-restaurant-api.onrender.com/api/health) | HTTP 200 with `{"ok":true}` |
+| [Protected orders endpoint](https://ember-restaurant-api.onrender.com/api/orders) | HTTP 401 without a session |
+| `npm test` | Order lifecycle test passed in an isolated PGlite database |
 
-[Phase 2 report](docs/EMBER_Phase2_Report.pdf) · [Phase 1 report](docs/EMBER_Phase1_Report.pdf)
+[GitHub Actions screenshot](docs/live/actions.jpg) · [Render API](docs/live/render.jpg) · [Hosted database](docs/live/postgres.jpg) · [Schema view](docs/live/tables.png)
+
+## Version history and sources
+
+[Pull request #1](https://github.com/JaafarSabra/EMBER-Restaurant/pull/1) merged five Phase 2 commits. [Browse main](https://github.com/JaafarSabra/EMBER-Restaurant/commits/main/) or [view the Phase 2 commit screenshot](docs/live/commits.jpg).
